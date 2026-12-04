@@ -41,7 +41,7 @@ export const featuredProjects: Project[] = [
   {
     slug: 'ard-alkhair',
     title: 'ARD ALKHAIR',
-    description: 'Smart irrigation and plant disease classification, built as a pair project. Microservices architecture (users, disease detection, soil moisture tracking, irrigation prediction, weather data, notifications) behind an API Gateway, containerized with Docker. I built both machine-learning models: plant disease classification from real images (CNN, EfficientNetB0) and irrigation prediction, using soil moisture data from NASA SMAP.',
+    description: 'Smart irrigation and plant disease classification system. Microservices architecture (users, disease detection, soil moisture tracking, irrigation prediction, weather data, notifications) behind an API Gateway, containerized with Docker. Plant disease detection model built from real images (CNN, EfficientNetB0) and soil moisture analysis from NASA SMAP satellite data.',
     stack: ['Python', 'CNN', 'EfficientNet', 'Random Forest', 'XGBoost', 'Kafka', 'Docker', 'Angular'],
     status: 'done',
     sourceUrl: 'https://github.com/Mohamed-Amine-NIHMATOUALLAH/Ard-Al-Khair',
@@ -50,21 +50,20 @@ export const featuredProjects: Project[] = [
     videoUrl: null,
     featured: true,
   },
+];
+
+export const moreProjects: Project[] = [
   {
     slug: 'perfume-shop',
     title: 'Perfume Shop Mobile',
-    description: 'Mobile app for managing and selling perfumes.',
-    stack: ['React Native', 'Next.js (API)'],
+    description: 'Mobile e-commerce app: cart, payment and order tracking.',
+    stack: ['React Native', 'Node.js', 'MySQL'],
     status: 'done',
     sourceUrl: 'https://github.com/ELKHALAbdessamad/perfume-shop-mobile',
     sourcePublic: false,
     liveUrl: null,
     videoUrl: null,
-    featured: true,
   },
-];
-
-export const moreProjects: Project[] = [
   {
     slug: 'hospital-management',
     title: 'Hospital Management System',

@@ -187,53 +187,74 @@ export default function Home() {
 
       {/* Hero Section */}
       <section id="hero" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
-        <div className="max-w-4xl">
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-5xl md:text-7xl font-bold text-slate-900 dark:text-white mb-8 tracking-tight"
-          >
-            ELKHAL Abdessamad
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-xl md:text-2xl text-slate-600 dark:text-slate-400 mb-6 leading-relaxed max-w-3xl"
-          >
-            I build full-stack and microservices applications with Spring Boot, React and Angular, secured with Keycloak, and I train machine-learning models when a project needs them.
-          </motion.p>
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <motion.h1 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="text-5xl md:text-7xl font-bold text-slate-900 dark:text-white mb-8 tracking-tight"
+            >
+              ELKHAL Abdessamad
+            </motion.h1>
+            <motion.p 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="text-xl md:text-2xl text-slate-600 dark:text-slate-400 mb-6 leading-relaxed"
+            >
+              I build full-stack and microservices applications with Spring Boot, React and Angular, secured with Keycloak, and I train machine-learning models when a project needs them.
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.15 }}
+              className="mb-10"
+            >
+              <span className="inline-flex items-center px-4 py-2 bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 rounded-full text-sm font-medium border border-teal-200 dark:border-teal-800">
+                Open to a 6-month PFE internship from February 2027
+              </span>
+            </motion.div>
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="flex flex-col sm:flex-row gap-4"
+            >
+              <a 
+                href="#projects"
+                className="inline-flex items-center justify-center px-8 py-4 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors font-semibold text-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950"
+              >
+                View projects
+              </a>
+              <a 
+                href="/CV_ELKHAL_ABDESSAMAD.pdf" 
+                download="CV_ELKHAL_ABDESSAMAD.pdf"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 border-2 border-slate-900 dark:border-white text-slate-900 dark:text-white rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors font-semibold text-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950"
+              >
+                <Download size={20} />
+                Download CV
+              </a>
+            </motion.div>
+          </div>
+          
+          {/* Profile Image */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-            className="mb-10"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="flex justify-center lg:justify-end"
           >
-            <span className="inline-flex items-center px-4 py-2 bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 rounded-full text-sm font-medium border border-teal-200 dark:border-teal-800">
-              Open to a 6-month PFE internship from February 2027
-            </span>
-          </motion.div>
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="flex flex-col sm:flex-row gap-4"
-          >
-            <a 
-              href="#projects"
-              className="inline-flex items-center justify-center px-8 py-4 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors font-semibold text-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950"
-            >
-              View projects
-            </a>
-            <a 
-              href="/CV_ELKHAL_ABDESSAMAD.pdf" 
-              download="CV_ELKHAL_ABDESSAMAD.pdf"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 border-2 border-slate-900 dark:border-white text-slate-900 dark:text-white rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors font-semibold text-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950"
-            >
-              <Download size={20} />
-              Download CV
-            </a>
+            <div className="relative w-72 h-72 md:w-96 md:h-96">
+              <div className="absolute inset-0 bg-gradient-to-br from-teal-400 to-teal-600 rounded-2xl opacity-20 blur-2xl"></div>
+              <Image
+                src="/profile.png"
+                alt="ELKHAL Abdessamad"
+                fill
+                className="object-cover rounded-2xl border-4 border-slate-200 dark:border-slate-800 shadow-2xl relative z-10"
+                priority
+              />
+            </div>
           </motion.div>
         </div>
       </section>
@@ -251,12 +272,11 @@ export default function Home() {
             
             <div className="space-y-32">
               {featuredProjects.map((project, index) => {
-                // Varied layouts for each project
+                // Layouts for 3 projects
                 const layouts = [
                   'grid lg:grid-cols-5 gap-12 items-start',
                   'grid lg:grid-cols-2 gap-8 items-center p-8 border-2 border-slate-200 dark:border-slate-800 rounded-2xl',
                   'space-y-6',
-                  'grid lg:grid-cols-3 gap-10 items-start',
                 ];
                 
                 return (
@@ -412,57 +432,6 @@ export default function Home() {
                           </div>
                           <div className="flex gap-3 pt-2">
                             {renderProjectButtons(project)}
-                          </div>
-                        </div>
-                      </>
-                    )}
-
-                    {index === 3 && (
-                      <>
-                        <div className="lg:col-span-2 space-y-5">
-                          <div className="flex items-center gap-3">
-                            <h3 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
-                              {project.title}
-                            </h3>
-                            {project.status === 'in-progress' && (
-                              <span className="px-3 py-1 text-xs font-medium bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 rounded-full border border-amber-200 dark:border-amber-800">
-                                In development
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-lg">
-                            {project.description}
-                          </p>
-                          <div className="flex flex-wrap gap-2">
-                            {project.stack.map((tech) => (
-                              <span key={tech} className="px-3 py-1.5 text-sm font-mono bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 rounded-lg border border-teal-200 dark:border-teal-800">
-                                {tech}
-                              </span>
-                            ))}
-                          </div>
-                          <div className="flex gap-3 pt-2">
-                            {renderProjectButtons(project)}
-                          </div>
-                        </div>
-                        <div className="lg:col-span-1">
-                          <div className="relative aspect-[4/5] bg-slate-200 dark:bg-slate-800 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700">
-                            <Image
-                              src={`/projects/${project.slug}.png`}
-                              alt={`${project.title} screenshot`}
-                              fill
-                              className="object-cover"
-                              onError={(e) => {
-                                const target = e.target as HTMLImageElement;
-                                target.style.display = 'none';
-                                const parent = target.parentElement;
-                                if (parent && !parent.querySelector('.placeholder')) {
-                                  const placeholder = document.createElement('div');
-                                  placeholder.className = 'absolute inset-0 flex items-center justify-center placeholder';
-                                  placeholder.innerHTML = '<svg class="w-20 h-20 text-slate-400 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>';
-                                  placeholder.appendChild(placeholder);
-                                }
-                              }}
-                            />
                           </div>
                         </div>
                       </>
