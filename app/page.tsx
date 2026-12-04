@@ -2,8 +2,8 @@
 
 export const dynamic = 'force-dynamic';
 
-import { motion } from 'framer-motion';
-import { Download, Github, Linkedin, Mail, Phone, MapPin, ExternalLink, Moon, Sun, Play } from 'lucide-react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { Download, Github, Linkedin, Mail, Phone, MapPin, ExternalLink, Moon, Sun } from 'lucide-react';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import { featuredProjects, moreProjects, type Project } from '../src/data/projects';
@@ -18,12 +18,29 @@ const CONTACT = {
 
 export default function Home() {
   const [darkMode, setDarkMode] = useState(true);
+  const { scrollY } = useScroll();
+  const heroOpacity = useTransform(scrollY, [0, 300], [1, 0]);
+
+  useEffect(() => {
+    const stored = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const shouldBeDark = stored === 'dark' || (!stored && prefersDark);
+    
+    setDarkMode(shouldBeDark);
+    if (shouldBeDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, []);
 
   useEffect(() => {
     if (darkMode) {
       document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
     } else {
       document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
     }
   }, [darkMode]);
 
@@ -64,14 +81,12 @@ export default function Home() {
   ];
 
   const skills = {
-    Languages: ['Java', 'Python', 'JavaScript/TypeScript', 'C#'],
-    Frameworks: ['Spring Boot', 'Spring Cloud', 'Angular', 'React.js', 'Next.js', 'Vite.js', 'Node.js', 'React Native', 'Django', '.NET', 'Chart.js'],
-    'Architecture / Integration': ['Microservices', 'REST API', 'API Gateway', 'Eureka (Service Discovery)', 'OpenFeign', 'Apache Kafka'],
-    'Security / Methods': ['Keycloak (OIDC/JWT, role management)', 'Scrum'],
-    Databases: ['PostgreSQL', 'MongoDB', 'MySQL', 'SQL Server'],
-    'Data & AI': ['Pandas', 'NumPy', 'Scikit-learn', 'TensorFlow', 'XGBoost', 'CNN / EfficientNet', 'Random Forest'],
-    'Systems / DevOps': ['Docker', 'Docker Compose', 'Git', 'Linux (Ubuntu, RedHat)'],
-    ERP: ['Odoo'],
+    Backend: ['Java', 'Spring Boot', 'Spring Cloud', 'Python', 'Django', 'Node.js', '.NET', 'C#'],
+    Frontend: ['React.js', 'Next.js', 'Angular', 'React Native', 'TypeScript', 'Tailwind CSS'],
+    'AI & Data': ['TensorFlow', 'XGBoost', 'Scikit-learn', 'Pandas', 'NumPy', 'CNN/EfficientNet'],
+    Databases: ['PostgreSQL', 'MongoDB', 'MySQL', 'SQL Server', 'Neo4j'],
+    DevOps: ['Docker', 'Docker Compose', 'Git', 'Linux', 'Kafka'],
+    Security: ['Keycloak', 'OAuth2', 'JWT', 'Role-based Access Control'],
   };
 
   const certifications = [
@@ -102,7 +117,6 @@ export default function Home() {
   const renderProjectButtons = (project: Project) => {
     const buttons = [];
 
-    // Show Source button only if URL exists AND sourcePublic is true
     if (project.sourceUrl && project.sourcePublic) {
       buttons.push(
         <a
@@ -110,15 +124,14 @@ export default function Home() {
           href={project.sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950"
+          className="inline-flex items-center gap-2 px-6 py-3 border-2 border-violet-500 dark:border-violet-400 text-violet-700 dark:text-violet-300 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950/30 transition-all duration-200 font-medium focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 dark:focus:ring-offset-midnight group"
         >
-          <Github size={18} />
-          Source
+          <Github size={18} className="group-hover:scale-110 transition-transform" />
+          Source Code
         </a>
       );
     }
 
-    // Show Live Demo if liveUrl exists, else Demo video if videoUrl exists
     if (project.liveUrl) {
       buttons.push(
         <a
@@ -126,23 +139,10 @@ export default function Home() {
           href={project.liveUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-violet-600 hover:bg-violet-700 dark:bg-violet-500 dark:hover:bg-violet-600 text-white rounded-lg transition-all duration-200 font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 dark:focus:ring-offset-midnight shadow-lg shadow-violet-500/25 hover:shadow-xl hover:shadow-violet-500/40 hover:-translate-y-0.5 group"
         >
-          <ExternalLink size={18} />
+          <ExternalLink size={18} className="group-hover:rotate-12 transition-transform" />
           Live Demo
-        </a>
-      );
-    } else if (project.videoUrl) {
-      buttons.push(
-        <a
-          key="video"
-          href={project.videoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950"
-        >
-          <Play size={18} />
-          Demo video
         </a>
       );
     }
@@ -151,327 +151,302 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 transition-colors duration-300">
-      {/* Navbar */}
-      <nav className="sticky top-0 z-50 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90">
+    <div className="min-h-screen bg-ivory dark:bg-midnight transition-colors duration-300">
+      {/* Navigation */}
+      <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-ivory/90 dark:bg-midnight/90 border-b border-slate-900/10 dark:border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
           <motion.a 
             href="#hero"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="text-slate-900 dark:text-white font-bold text-xl tracking-tight"
+            className="text-midnight dark:text-white font-bold text-xl tracking-tight"
           >
-            ELKHAL Abdessamad
+            Abdessamad ELKHAL
           </motion.a>
           <div className="flex items-center gap-6">
             <button
               onClick={() => setDarkMode(!darkMode)}
-              className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="p-2.5 rounded-lg hover:bg-slate-900/5 dark:hover:bg-white/5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-violet-500"
               aria-label="Toggle theme"
             >
               {darkMode ? (
-                <Sun className="w-5 h-5 text-amber-400" />
+                <Sun className="w-5 h-5 text-teal-400" />
               ) : (
-                <Moon className="w-5 h-5 text-slate-700" />
+                <Moon className="w-5 h-5 text-violet-700" />
               )}
             </button>
             <div className="hidden md:flex gap-6">
-              <a href="#projects" className="text-slate-500 dark:text-slate-500 hover:text-teal-600 dark:hover:text-teal-400 transition-colors focus:outline-none focus:text-teal-600 dark:focus:text-teal-400">Projects</a>
-              <a href="#experience" className="text-slate-500 dark:text-slate-500 hover:text-teal-600 dark:hover:text-teal-400 transition-colors focus:outline-none focus:text-teal-600 dark:focus:text-teal-400">Experience</a>
-              <a href="#about" className="text-slate-500 dark:text-slate-500 hover:text-teal-600 dark:hover:text-teal-400 transition-colors focus:outline-none focus:text-teal-600 dark:focus:text-teal-400">About</a>
-              <a href="#contact" className="text-slate-500 dark:text-slate-500 hover:text-teal-600 dark:hover:text-teal-400 transition-colors focus:outline-none focus:text-teal-600 dark:focus:text-teal-400">Contact</a>
+              <a href="#projects" className="text-slate-700 dark:text-slate-400 hover:text-violet-700 dark:hover:text-violet-400 transition-colors font-medium focus:outline-none focus:text-violet-700 dark:focus:text-violet-400">Projects</a>
+              <a href="#experience" className="text-slate-700 dark:text-slate-400 hover:text-violet-700 dark:hover:text-violet-400 transition-colors font-medium focus:outline-none focus:text-violet-700 dark:focus:text-violet-400">Experience</a>
+              <a href="#skills" className="text-slate-700 dark:text-slate-400 hover:text-violet-700 dark:hover:text-violet-400 transition-colors font-medium focus:outline-none focus:text-violet-700 dark:focus:text-violet-400">Skills</a>
+              <a href="#contact" className="text-slate-700 dark:text-slate-400 hover:text-violet-700 dark:hover:text-violet-400 transition-colors font-medium focus:outline-none focus:text-violet-700 dark:focus:text-violet-400">Contact</a>
             </div>
           </div>
         </div>
       </nav>
 
       {/* Hero Section */}
-      <section id="hero" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <motion.h1 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="text-5xl md:text-7xl font-bold text-slate-900 dark:text-white mb-8 tracking-tight"
-            >
-              ELKHAL Abdessamad
-            </motion.h1>
-            <motion.p 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="text-xl md:text-2xl text-slate-600 dark:text-slate-400 mb-6 leading-relaxed"
-            >
-              I build full-stack and microservices applications with Spring Boot, React and Angular, secured with Keycloak, and I train machine-learning models when a project needs them.
-            </motion.p>
+      <motion.section 
+        id="hero" 
+        className="relative min-h-[85vh] flex items-center pt-20"
+        style={{ opacity: heroOpacity }}
+      >
+        <div className="absolute inset-0 bg-gradient-radial from-midnight/80 via-midnight to-midnight dark:from-midnight dark:via-midnight dark:to-slate pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 via-transparent to-teal-500/5 pointer-events-none" />
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 w-full relative z-10">
+          <div className="grid lg:grid-cols-5 gap-12 items-center">
+            {/* Left: Text Content (60%) */}
+            <div className="lg:col-span-3 space-y-8">
+              <motion.div
+                initial={{ opacity: 0, y: 32 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-midnight dark:text-white mb-4 tracking-tight leading-[0.9]">
+                  ELKHAL<br />Abdessamad
+                </h1>
+                <p className="text-xl md:text-2xl font-medium text-violet-700 dark:text-violet-400 mb-6">
+                  Full-Stack Software Engineer · AI & Data
+                </p>
+              </motion.div>
+
+              <motion.p 
+                initial={{ opacity: 0, y: 32 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                className="text-lg md:text-xl text-slate-700 dark:text-slate-300 leading-relaxed max-w-2xl"
+              >
+                I build full-stack and microservices applications with Spring Boot, React and Angular, secured with Keycloak, and I train machine-learning models when a project needs them.
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 32 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <span className="inline-flex items-center px-6 py-3 bg-teal-500 dark:bg-teal-600 text-midnight dark:text-white rounded-full text-sm font-semibold shadow-lg shadow-teal-500/25">
+                  Open to 6-month PFE internship · February 2027
+                </span>
+              </motion.div>
+
+              <motion.div 
+                initial={{ opacity: 0, y: 32 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                className="flex flex-col sm:flex-row gap-4 pt-4"
+              >
+                <a 
+                  href="#projects"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-violet-600 hover:bg-violet-700 dark:bg-violet-500 dark:hover:bg-violet-600 text-white rounded-lg transition-all duration-200 font-bold text-lg focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 dark:focus:ring-offset-midnight shadow-xl shadow-violet-500/30 hover:shadow-2xl hover:shadow-violet-500/50 hover:-translate-y-1"
+                >
+                  Explore My Work
+                </a>
+                <a 
+                  href="/CV_ELKHAL_ABDESSAMAD.pdf" 
+                  download="CV_ELKHAL_ABDESSAMAD.pdf"
+                  className="inline-flex items-center justify-center gap-2 px-8 py-4 border-2 border-midnight dark:border-white text-midnight dark:text-white rounded-lg hover:bg-slate-900/5 dark:hover:bg-white/5 transition-all duration-200 font-bold text-lg focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 dark:focus:ring-offset-midnight group"
+                >
+                  <Download size={20} className="group-hover:translate-y-0.5 transition-transform" />
+                  Download CV
+                </a>
+              </motion.div>
+            </div>
+            
+            {/* Right: Profile Image (40%) */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.15 }}
-              className="mb-10"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-2 flex justify-center lg:justify-end"
             >
-              <span className="inline-flex items-center px-4 py-2 bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 rounded-full text-sm font-medium border border-teal-200 dark:border-teal-800">
-                Open to a 6-month PFE internship from February 2027
-              </span>
-            </motion.div>
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="flex flex-col sm:flex-row gap-4"
-            >
-              <a 
-                href="#projects"
-                className="inline-flex items-center justify-center px-8 py-4 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors font-semibold text-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950"
-              >
-                View projects
-              </a>
-              <a 
-                href="/CV_ELKHAL_ABDESSAMAD.pdf" 
-                download="CV_ELKHAL_ABDESSAMAD.pdf"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 border-2 border-slate-900 dark:border-white text-slate-900 dark:text-white rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors font-semibold text-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950"
-              >
-                <Download size={20} />
-                Download CV
-              </a>
+              <div className="relative w-80 h-80 md:w-96 md:h-96">
+                {/* Gradient Halo */}
+                <div className="absolute inset-0 bg-gradient-to-br from-violet-500 via-teal-500 to-violet-500 rounded-full opacity-30 blur-[48px] animate-pulse" />
+                
+                {/* Geometric Accent */}
+                <svg className="absolute -top-8 -left-8 w-32 h-32 text-teal-500/20 dark:text-teal-400/10" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="40" fill="currentColor" />
+                </svg>
+                <svg className="absolute -bottom-6 -right-6 w-24 h-24 text-violet-500/20 dark:text-violet-400/10" viewBox="0 0 100 100">
+                  <rect x="10" y="10" width="80" height="80" fill="currentColor" transform="rotate(45 50 50)" />
+                </svg>
+                
+                {/* Profile Photo */}
+                <div className="absolute inset-0 rounded-full overflow-hidden border-4 border-white/20 dark:border-white/10 shadow-2xl backdrop-blur-sm">
+                  <Image
+                    src="/profile.png"
+                    alt="ELKHAL Abdessamad"
+                    fill
+                    className="object-cover"
+                    priority
+                  />
+                </div>
+              </div>
             </motion.div>
           </div>
-          
-          {/* Profile Image */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="flex justify-center lg:justify-end"
-          >
-            <div className="relative w-72 h-72 md:w-96 md:h-96">
-              <div className="absolute inset-0 bg-gradient-to-br from-teal-400 to-teal-600 rounded-2xl opacity-20 blur-2xl"></div>
-              <Image
-                src="/profile.png"
-                alt="ELKHAL Abdessamad"
-                fill
-                className="object-cover rounded-2xl border-4 border-slate-200 dark:border-slate-800 shadow-2xl relative z-10"
-                priority
-              />
-            </div>
-          </motion.div>
         </div>
-      </section>
+      </motion.section>
 
-      {/* Featured Projects Section */}
-      <section id="projects" className="bg-slate-50 dark:bg-slate-900/50 py-20">
+      {/* Featured Projects */}
+      <section id="projects" className="py-24 bg-white dark:bg-slate">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 32 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           >
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-16 tracking-tight">Featured Projects</h2>
+            <h2 className="text-4xl md:text-6xl font-black text-midnight dark:text-white mb-20 tracking-tight">
+              Featured Projects
+            </h2>
             
             <div className="space-y-32">
-              {featuredProjects.map((project, index) => {
-                // Layouts for 3 projects
-                const layouts = [
-                  'grid lg:grid-cols-5 gap-12 items-start',
-                  'grid lg:grid-cols-2 gap-8 items-center p-8 border-2 border-slate-200 dark:border-slate-800 rounded-2xl',
-                  'space-y-6',
-                ];
-                
-                return (
-                  <motion.article
-                    key={project.slug}
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: index * 0.1 }}
-                    className={layouts[index]}
-                  >
-                    {index === 0 && (
-                      <>
-                        <div className="lg:col-span-3">
-                          <div className="relative aspect-[16/10] bg-slate-200 dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700 shadow-lg shadow-slate-900/5 dark:shadow-none">
-                            <Image
-                              src={`/projects/${project.slug}.png`}
-                              alt={`${project.title} screenshot`}
-                              fill
-                              className="object-cover"
-                              onError={(e) => {
-                                const target = e.target as HTMLImageElement;
-                                target.style.display = 'none';
-                                const parent = target.parentElement;
-                                if (parent && !parent.querySelector('.placeholder')) {
-                                  const placeholder = document.createElement('div');
-                                  placeholder.className = 'absolute inset-0 flex items-center justify-center placeholder';
-                                  placeholder.innerHTML = '<svg class="w-20 h-20 text-slate-400 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>';
-                                  parent.appendChild(placeholder);
-                                }
-                              }}
-                            />
-                          </div>
-                        </div>
-                        <div className="lg:col-span-2 space-y-5">
-                          <div className="flex items-center gap-3">
-                            <h3 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
-                              {project.title}
-                            </h3>
-                            {project.status === 'in-progress' && (
-                              <span className="px-3 py-1 text-xs font-medium bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 rounded-full border border-amber-200 dark:border-amber-800">
-                                In development
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-lg">
-                            {project.description}
-                          </p>
-                          <div className="flex flex-wrap gap-2">
-                            {project.stack.map((tech) => (
-                              <span key={tech} className="px-3 py-1.5 text-sm font-mono bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 rounded-lg border border-teal-200 dark:border-teal-800">
-                                {tech}
-                              </span>
-                            ))}
-                          </div>
-                          <div className="flex gap-3 pt-2">
-                            {renderProjectButtons(project)}
-                          </div>
-                        </div>
-                      </>
-                    )}
+              {/* MASI Forecast - Layout 1: Image left (3 cols), Content right (2 cols) */}
+              <motion.article
+                initial={{ opacity: 0, y: 32 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                className="grid lg:grid-cols-5 gap-12 items-start"
+              >
+                <div className="lg:col-span-3">
+                  <div className="relative aspect-[16/10] bg-slate-200 dark:bg-slate-light rounded-2xl overflow-hidden border border-slate-900/10 dark:border-white/10 shadow-xl hover:shadow-2xl transition-shadow duration-300">
+                    <Image
+                      src="/projects/masi-forecast.png"
+                      alt="MASI Forecast platform screenshot"
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                </div>
+                <div className="lg:col-span-2 space-y-6">
+                  <div className="flex items-center gap-3">
+                    <h3 className="text-3xl md:text-4xl font-black text-violet-700 dark:text-violet-400 tracking-tight">
+                      MASI Forecast
+                    </h3>
+                  </div>
+                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-lg">
+                    Full-stack platform around an XGBoost model that predicts the 3-day direction (up / down) of MASI and MASI 20 and turns it into a buy / sell / neutral signal using a confidence threshold. My part: system design, Spring Boot API, React dashboard, Keycloak authentication (OAuth2 + PKCE, roles), integration of the Python prediction API, Gemini chatbot and market news feed. Model and data pipeline: built by my teammate Hassen. Educational project, not financial advice.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {['Spring Boot', 'React', 'Chart.js', 'MySQL', 'Keycloak', 'Python', 'XGBoost'].map((tech) => (
+                      <span key={tech} className="px-3 py-1.5 text-sm font-mono bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300 rounded-lg border border-violet-200 dark:border-violet-800">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </motion.article>
 
-                    {index === 1 && (
-                      <>
-                        <div className="space-y-5">
-                          <div className="flex items-center gap-3">
-                            <h3 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
-                              {project.title}
-                            </h3>
-                            {project.status === 'in-progress' && (
-                              <span className="px-3 py-1 text-xs font-medium bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 rounded-full border border-amber-200 dark:border-amber-800">
-                                In development
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-lg">
-                            {project.description}
-                          </p>
-                          <div className="flex flex-wrap gap-2">
-                            {project.stack.map((tech) => (
-                              <span key={tech} className="px-3 py-1.5 text-sm font-mono bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 rounded-lg border border-teal-200 dark:border-teal-800">
-                                {tech}
-                              </span>
-                            ))}
-                          </div>
-                          <div className="flex gap-3 pt-2">
-                            {renderProjectButtons(project)}
-                          </div>
-                        </div>
-                        <div className="relative aspect-video bg-slate-200 dark:bg-slate-800 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700">
-                          <Image
-                            src={`/projects/${project.slug}.png`}
-                            alt={`${project.title} screenshot`}
-                            fill
-                            className="object-cover"
-                            onError={(e) => {
-                              const target = e.target as HTMLImageElement;
-                              target.style.display = 'none';
-                              const parent = target.parentElement;
-                              if (parent && !parent.querySelector('.placeholder')) {
-                                const placeholder = document.createElement('div');
-                                placeholder.className = 'absolute inset-0 flex items-center justify-center placeholder';
-                                placeholder.innerHTML = '<svg class="w-20 h-20 text-slate-400 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>';
-                                parent.appendChild(placeholder);
-                              }
-                            }}
-                          />
-                        </div>
-                      </>
-                    )}
+              {/* TicketFlow - Layout 2: Bordered card, Content left, Image right */}
+              <motion.article
+                initial={{ opacity: 0, y: 32 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+                className="grid lg:grid-cols-2 gap-8 items-center p-8 border-2 border-slate-200 dark:border-slate-light rounded-2xl hover:border-teal-300 dark:hover:border-teal-700 transition-colors duration-300"
+              >
+                <div className="space-y-6">
+                  <div className="flex items-center gap-3">
+                    <h3 className="text-3xl md:text-4xl font-black text-violet-700 dark:text-violet-400 tracking-tight">
+                      TicketFlow
+                    </h3>
+                    <span className="px-3 py-1 text-xs font-semibold bg-teal-500 dark:bg-teal-600 text-midnight dark:text-white rounded-full">
+                      In Progress
+                    </span>
+                  </div>
+                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-lg">
+                    Ticketing and event management platform. Spring Boot / Spring Cloud microservices (API Gateway, Eureka, Config Server, OpenFeign) covering event catalog, booking with atomic capacity handling to avoid overselling, simulated payment and unique ticket issuing. Asynchronous messaging with Apache Kafka, security with Keycloak (OIDC/JWT, roles), Angular web app, and a Telegram assistant connected to the business services through an MCP tool server and a cloud LLM. Containerized with Docker Compose.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {['Spring Boot', 'Spring Cloud', 'Kafka', 'Angular', 'Keycloak', 'PostgreSQL', 'Docker'].map((tech) => (
+                      <span key={tech} className="px-3 py-1.5 text-sm font-mono bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 rounded-lg border border-teal-200 dark:border-teal-800">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="relative aspect-video bg-slate-200 dark:bg-slate-light rounded-xl overflow-hidden border border-slate-900/10 dark:border-white/10">
+                  <Image
+                    src="/projects/ticketflow.png"
+                    alt="TicketFlow platform screenshot"
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+              </motion.article>
 
-                    {index === 2 && (
-                      <>
-                        <div className="relative aspect-[21/9] bg-slate-200 dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700 shadow-xl shadow-slate-900/10 dark:shadow-none">
-                          <Image
-                            src={`/projects/${project.slug}.png`}
-                            alt={`${project.title} screenshot`}
-                            fill
-                            className="object-cover"
-                            onError={(e) => {
-                              const target = e.target as HTMLImageElement;
-                              target.style.display = 'none';
-                              const parent = target.parentElement;
-                              if (parent && !parent.querySelector('.placeholder')) {
-                                const placeholder = document.createElement('div');
-                                placeholder.className = 'absolute inset-0 flex items-center justify-center placeholder';
-                                placeholder.innerHTML = '<svg class="w-20 h-20 text-slate-400 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>';
-                                parent.appendChild(placeholder);
-                              }
-                            }}
-                          />
-                        </div>
-                        <div className="max-w-3xl space-y-5">
-                          <div className="flex items-center gap-3">
-                            <h3 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
-                              {project.title}
-                            </h3>
-                            {project.status === 'in-progress' && (
-                              <span className="px-3 py-1 text-xs font-medium bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 rounded-full border border-amber-200 dark:border-amber-800">
-                                In development
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-lg">
-                            {project.description}
-                          </p>
-                          <div className="flex flex-wrap gap-2">
-                            {project.stack.map((tech) => (
-                              <span key={tech} className="px-3 py-1.5 text-sm font-mono bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 rounded-lg border border-teal-200 dark:border-teal-800">
-                                {tech}
-                              </span>
-                            ))}
-                          </div>
-                          <div className="flex gap-3 pt-2">
-                            {renderProjectButtons(project)}
-                          </div>
-                        </div>
-                      </>
-                    )}
-                  </motion.article>
-                );
-              })}
+              {/* ARD AL KHAIR - Layout 3: Full-width image, Content below */}
+              <motion.article
+                initial={{ opacity: 0, y: 32 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+                className="space-y-8"
+              >
+                <div className="relative aspect-[21/9] bg-slate-200 dark:bg-slate-light rounded-2xl overflow-hidden border border-slate-900/10 dark:border-white/10 shadow-2xl hover:shadow-3xl transition-shadow duration-300">
+                  <Image
+                    src="/projects/ard-alkhair.png"
+                    alt="ARD AL KHAIR smart agriculture platform screenshot"
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+                <div className="max-w-3xl space-y-6">
+                  <h3 className="text-3xl md:text-4xl font-black text-violet-700 dark:text-violet-400 tracking-tight">
+                    ARD AL KHAIR
+                  </h3>
+                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-lg">
+                    Smart irrigation and plant disease classification system. Microservices architecture (users, disease detection, soil moisture tracking, irrigation prediction, weather data, notifications) behind an API Gateway, containerized with Docker. Plant disease detection model built from real images (CNN, EfficientNetB0) and soil moisture analysis from NASA SMAP satellite data.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {['Python', 'CNN', 'EfficientNet', 'Random Forest', 'XGBoost', 'Kafka', 'Docker', 'Angular'].map((tech) => (
+                      <span key={tech} className="px-3 py-1.5 text-sm font-mono bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300 rounded-lg border border-violet-200 dark:border-violet-800">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex gap-3 pt-2">
+                    {renderProjectButtons(featuredProjects[2])}
+                  </div>
+                </div>
+              </motion.article>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* More Projects Section */}
-      <section className="py-20">
+      {/* More Projects */}
+      <section className="py-24 bg-ivory dark:bg-midnight">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 32 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           >
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-10 tracking-tight">More Projects</h2>
+            <h2 className="text-3xl md:text-5xl font-black text-midnight dark:text-white mb-12 tracking-tight">
+              More Projects
+            </h2>
             
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {moreProjects.map((project, index) => (
                 <motion.div
                   key={project.slug}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 32 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.05 }}
-                  className="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:border-teal-300 dark:hover:border-teal-700 transition-colors"
+                  transition={{ duration: 0.5, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                  className="p-6 bg-white dark:bg-slate-light border border-slate-200 dark:border-slate rounded-xl hover:border-teal-300 dark:hover:border-teal-700 transition-all duration-200 hover:-translate-y-1 group"
                 >
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+                  <h3 className="text-lg font-bold text-midnight dark:text-white mb-2 group-hover:text-violet-700 dark:group-hover:text-violet-400 transition-colors">
                     {project.title}
                   </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 mb-3">{project.description}</p>
+                  <p className="text-sm text-slate-700 dark:text-slate-400 mb-4 leading-relaxed">{project.description}</p>
                   <div className="flex flex-wrap gap-2 mb-4">
                     {project.stack.map((tech) => (
-                      <span key={tech} className="px-2 py-1 text-xs font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded">
+                      <span key={tech} className="px-2 py-1 text-xs font-mono bg-slate-100 dark:bg-midnight text-slate-700 dark:text-slate-300 rounded">
                         {tech}
                       </span>
                     ))}
@@ -481,7 +456,7 @@ export default function Home() {
                       href={project.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-sm text-teal-600 dark:text-teal-400 hover:underline focus:outline-none focus:underline"
+                      className="inline-flex items-center gap-1.5 text-sm text-teal-600 dark:text-teal-400 hover:underline focus:outline-none focus:underline font-medium"
                     >
                       <Github size={14} />
                       View source
@@ -494,37 +469,39 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Experience Section */}
-      <section id="experience" className="bg-slate-50 dark:bg-slate-900/50 py-20">
+      {/* Experience */}
+      <section id="experience" className="py-24 bg-white dark:bg-slate">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 32 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           >
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-16 tracking-tight">Experience</h2>
+            <h2 className="text-4xl md:text-6xl font-black text-midnight dark:text-white mb-16 tracking-tight">
+              Experience
+            </h2>
             
-            <div className="space-y-12">
+            <div className="space-y-16">
               {experiences.map((exp, index) => (
                 <motion.div
                   key={index}
-                  initial={{ opacity: 0, x: -20 }}
+                  initial={{ opacity: 0, x: -32 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="relative pl-8 border-l-2 border-teal-200 dark:border-teal-800"
+                  transition={{ duration: 0.6, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative pl-10 border-l-2 border-teal-500/30 dark:border-teal-400/20"
                 >
-                  <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-teal-600 dark:bg-teal-500 border-2 border-white dark:border-slate-950"></div>
-                  <div className="mb-3">
-                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{exp.title}</h3>
-                    <p className="text-xl text-teal-600 dark:text-teal-400 font-semibold">{exp.company}</p>
-                    <p className="text-sm text-slate-500 dark:text-slate-500 mt-1">{exp.period} • {exp.location}</p>
+                  <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-teal-500 dark:bg-teal-400 border-4 border-white dark:border-slate"></div>
+                  <div className="space-y-3">
+                    <h3 className="text-2xl font-bold text-midnight dark:text-white">{exp.title}</h3>
+                    <p className="text-xl text-violet-700 dark:text-violet-400 font-bold">{exp.company}</p>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">{exp.period} • {exp.location}</p>
                   </div>
-                  <ul className="space-y-2">
+                  <ul className="mt-6 space-y-3">
                     {exp.highlights.map((highlight, idx) => (
-                      <li key={idx} className="text-slate-600 dark:text-slate-400 flex gap-3">
-                        <span className="text-teal-500 dark:text-teal-400 mt-1.5 flex-shrink-0">•</span>
+                      <li key={idx} className="text-slate-700 dark:text-slate-300 flex gap-3 leading-relaxed">
+                        <span className="text-teal-500 dark:text-teal-400 mt-1.5 flex-shrink-0 text-lg">•</span>
                         <span>{highlight}</span>
                       </li>
                     ))}
@@ -536,31 +513,33 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Skills Section */}
-      <section id="skills" className="py-20">
+      {/* Skills */}
+      <section id="skills" className="py-24 bg-ivory dark:bg-midnight">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 32 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           >
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-16 tracking-tight">Skills</h2>
+            <h2 className="text-4xl md:text-6xl font-black text-midnight dark:text-white mb-16 tracking-tight">
+              Technical Skills
+            </h2>
             
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {Object.entries(skills).map(([category, items], index) => (
                 <motion.div
                   key={category}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 32 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.05 }}
-                  className="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl"
+                  transition={{ duration: 0.5, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                  className="p-6 bg-white dark:bg-slate-light border border-slate-200 dark:border-slate rounded-xl"
                 >
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">{category}</h3>
+                  <h3 className="text-lg font-black text-violet-700 dark:text-violet-400 mb-4">{category}</h3>
                   <div className="flex flex-wrap gap-2">
                     {items.map((skill) => (
-                      <span key={skill} className="px-3 py-1 text-sm font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded">
+                      <span key={skill} className="px-3 py-1.5 text-sm font-mono bg-slate-100 dark:bg-midnight text-slate-700 dark:text-slate-300 rounded">
                         {skill}
                       </span>
                     ))}
@@ -572,182 +551,116 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Certifications Section */}
-      <section className="bg-slate-50 dark:bg-slate-900/50 py-20">
+      {/* Certifications & Education */}
+      <section className="py-24 bg-white dark:bg-slate">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-12 tracking-tight">Certifications</h2>
-            
-            <div className="grid md:grid-cols-2 gap-6">
-              {certifications.map((cert, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.05 }}
-                  className="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl"
-                >
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">{cert.title}</h3>
-                  <p className="text-teal-600 dark:text-teal-400 font-medium">{cert.issuer}</p>
-                  <p className="text-sm text-slate-500 dark:text-slate-500 mt-1">{cert.year}</p>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Education Section */}
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-12 tracking-tight">Education</h2>
-            
-            <div className="space-y-8">
-              {education.map((edu, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="relative pl-8 border-l-2 border-teal-200 dark:border-teal-800"
-                >
-                  <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-teal-600 dark:bg-teal-500 border-2 border-white dark:border-slate-950"></div>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white">{edu.degree}</h3>
-                  <p className="text-lg text-teal-600 dark:text-teal-400 font-semibold">{edu.school}</p>
-                  <p className="text-sm text-slate-500 dark:text-slate-500 mt-1">{edu.period}</p>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* About Section */}
-      <section id="about" className="py-20 bg-slate-50 dark:bg-slate-900/50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-10 tracking-tight">About</h2>
-            <p className="text-xl text-slate-600 dark:text-slate-400 leading-relaxed">
-              I'm a final-year engineering student at EMSI Casablanca. I like building the parts of an app that connect everything: the API, the login, the dashboard. During my PFA at BMCE Capital, I designed and built the web platform around a MASI forecasting model made by a teammate.
-            </p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Languages & Interests Section */}
-      <section className="py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="grid md:grid-cols-2 gap-8"
-          >
-            <div>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-4 tracking-tight">Languages</h3>
-              <ul className="space-y-2">
-                <li className="text-lg text-slate-600 dark:text-slate-400">
-                  <span className="font-semibold text-slate-900 dark:text-white">French</span> - Fluent
-                </li>
-                <li className="text-lg text-slate-600 dark:text-slate-400">
-                  <span className="font-semibold text-slate-900 dark:text-white">English</span> - Professional
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-4 tracking-tight">Interests</h3>
-              <div className="flex flex-wrap gap-3">
-                <span className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg">Social entrepreneurship (Yom association, EMSI)</span>
-                <span className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg">Creativity</span>
-                <span className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg">Sport</span>
+          <div className="grid lg:grid-cols-2 gap-16">
+            <motion.div
+              initial={{ opacity: 0, y: 32 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <h2 className="text-3xl md:text-5xl font-black text-midnight dark:text-white mb-12 tracking-tight">
+                Certifications
+              </h2>
+              <div className="space-y-6">
+                {certifications.map((cert, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, x: -32 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                    className="p-6 bg-ivory dark:bg-slate-light border border-slate-200 dark:border-slate rounded-xl"
+                  >
+                    <h3 className="text-lg font-bold text-midnight dark:text-white mb-2">{cert.title}</h3>
+                    <p className="text-sm text-violet-700 dark:text-violet-400 font-semibold">{cert.issuer}</p>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">{cert.year}</p>
+                  </motion.div>
+                ))}
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 32 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <h2 className="text-3xl md:text-5xl font-black text-midnight dark:text-white mb-12 tracking-tight">
+                Education
+              </h2>
+              <div className="space-y-6">
+                {education.map((edu, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, x: 32 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                    className="p-6 bg-ivory dark:bg-slate-light border border-slate-200 dark:border-slate rounded-xl"
+                  >
+                    <h3 className="text-lg font-bold text-midnight dark:text-white mb-2">{edu.degree}</h3>
+                    <p className="text-sm text-violet-700 dark:text-violet-400 font-semibold">{edu.school}</p>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">{edu.period}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* Contact Section */}
-      <section id="contact" className="bg-slate-50 dark:bg-slate-900/50 py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Contact Footer */}
+      <footer id="contact" className="py-16 bg-midnight dark:bg-slate text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 32 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="text-center"
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="text-center space-y-8"
           >
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-6 tracking-tight">Get In Touch</h2>
-            <p className="text-xl text-slate-600 dark:text-slate-400 mb-10">
-              Have a project in mind or want to discuss opportunities?
-            </p>
-            <div className="flex flex-wrap justify-center gap-6 mb-10">
-              <a
-                href={`mailto:${CONTACT.email}`}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-teal-500"
-              >
+            <h2 className="text-3xl md:text-5xl font-black tracking-tight">Get In Touch</h2>
+            <div className="flex flex-wrap justify-center gap-6 text-slate-300">
+              <a href={`mailto:${CONTACT.email}`} className="inline-flex items-center gap-2 hover:text-teal-400 transition-colors">
                 <Mail size={20} />
                 {CONTACT.email}
               </a>
-              <a
-                href={`tel:${CONTACT.phone}`}
-                className="inline-flex items-center gap-2 px-6 py-3 border-2 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-teal-500"
-              >
+              <a href={`tel:${CONTACT.phone}`} className="inline-flex items-center gap-2 hover:text-teal-400 transition-colors">
                 <Phone size={20} />
                 {CONTACT.phone}
               </a>
+              <span className="inline-flex items-center gap-2">
+                <MapPin size={20} />
+                {CONTACT.location}
+              </span>
             </div>
-            <div className="flex justify-center items-center gap-2 text-slate-600 dark:text-slate-400 mb-8">
-              <MapPin size={20} />
-              <span>{CONTACT.location}</span>
-            </div>
-            <div className="flex justify-center gap-6">
-              <a
-                href={CONTACT.github}
-                target="_blank"
+            <div className="flex justify-center gap-4">
+              <a 
+                href={CONTACT.github} 
+                target="_blank" 
                 rel="noopener noreferrer"
-                className="text-slate-600 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 rounded"
+                className="p-3 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-teal-400/50 transition-all duration-200 hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-teal-500"
                 aria-label="GitHub"
               >
-                <Github size={28} />
+                <Github size={24} />
               </a>
-              <a
-                href={CONTACT.linkedin}
-                target="_blank"
+              <a 
+                href={CONTACT.linkedin} 
+                target="_blank" 
                 rel="noopener noreferrer"
-                className="text-slate-600 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 rounded"
+                className="p-3 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-teal-400/50 transition-all duration-200 hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-teal-500"
                 aria-label="LinkedIn"
               >
-                <Linkedin size={28} />
+                <Linkedin size={24} />
               </a>
             </div>
+            <p className="text-sm text-slate-400 pt-8">
+              © 2024 Abdessamad ELKHAL. Built with Next.js, React, and Tailwind CSS.
+            </p>
           </motion.div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-slate-200 dark:border-slate-800 py-12 text-center">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-slate-600 dark:text-slate-400">&copy; 2026 ELKHAL Abdessamad. All rights reserved.</p>
-          <p className="text-sm text-slate-500 dark:text-slate-500 mt-2">Final-year Engineering Student • EMSI Casablanca</p>
         </div>
       </footer>
     </div>

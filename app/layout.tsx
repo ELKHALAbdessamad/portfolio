@@ -1,28 +1,24 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, IBM_Plex_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://abdessamad-elkhal.vercel.app';
-const SITE_TITLE = 'ELKHAL Abdessamad - Full Stack Engineer';
-const SITE_DESCRIPTION = 'Final-year engineering student at EMSI Casablanca. Full-stack and microservices developer (Spring Boot, React, Angular, Django), PFE internship wanted from February 2027.';
+const SITE_TITLE = 'ELKHAL Abdessamad — Full-Stack Software Engineer';
+const SITE_DESCRIPTION = 'Full-stack and microservices developer specializing in Spring Boot, React, Angular, and AI/ML integration. Building production systems with Keycloak authentication, real-time data processing, and intelligent decision support. Open to 6-month PFE internship from February 2027.';
 
-const spaceGrotesk = Space_Grotesk({
+const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+  display: 'swap',
+  preload: true,
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
-  keywords: "Full Stack Developer, Microservices, Spring Boot, React, Angular, Django, Keycloak, Machine Learning, PFE Internship",
+  keywords: "Full Stack Developer, Software Engineer, Microservices, Spring Boot, React, Angular, Keycloak, Machine Learning, AI, XGBoost, TensorFlow, Morocco, PFE Internship, BMCE Capital, Spring Cloud, Docker, Kafka",
   authors: [{ name: "ELKHAL Abdessamad" }],
   openGraph: {
     title: SITE_TITLE,
@@ -59,7 +55,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${spaceGrotesk.variable} ${ibmPlexMono.variable} antialiased`}
+        className={`${inter.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
         {children}
