@@ -3,9 +3,9 @@
 export const dynamic = 'force-dynamic';
 
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Download, Github, Linkedin, Mail, Phone, MapPin, ExternalLink, Moon, Sun } from 'lucide-react';
+import { Download, Github, Linkedin, Mail, Phone, MapPin, ExternalLink, Moon, Sun, Award, Building2 } from 'lucide-react';
 import Image from 'next/image';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { featuredProjects, moreProjects, type Project } from '../src/data/projects';
 
 const CONTACT = {
@@ -16,8 +16,62 @@ const CONTACT = {
   linkedin: 'https://www.linkedin.com/in/abdessamad-elkhal/',
 };
 
+// Tech icons mapping using simple-icons CDN
+const getTechIcon = (tech: string) => {
+  const iconMap: Record<string, { slug: string; color: string }> = {
+    'Java': { slug: 'openjdk', color: 'FFFFFF' },
+    'Spring Boot': { slug: 'springboot', color: '6DB33F' },
+    'Spring Cloud': { slug: 'spring', color: '6DB33F' },
+    'Python': { slug: 'python', color: '3776AB' },
+    'Django': { slug: 'django', color: '092E20' },
+    'Node.js': { slug: 'nodedotjs', color: '339933' },
+    '.NET': { slug: 'dotnet', color: '512BD4' },
+    'C#': { slug: 'csharp', color: '239120' },
+    'React.js': { slug: 'react', color: '61DAFB' },
+    'React': { slug: 'react', color: '61DAFB' },
+    'Next.js': { slug: 'nextdotjs', color: '000000' },
+    'Angular': { slug: 'angular', color: 'DD0031' },
+    'React Native': { slug: 'react', color: '61DAFB' },
+    'TypeScript': { slug: 'typescript', color: '3178C6' },
+    'Tailwind CSS': { slug: 'tailwindcss', color: '06B6D4' },
+    'TensorFlow': { slug: 'tensorflow', color: 'FF6F00' },
+    'XGBoost': { slug: 'xgboost', color: 'FF6600' },
+    'Scikit-learn': { slug: 'scikitlearn', color: 'F7931E' },
+    'Pandas': { slug: 'pandas', color: '150458' },
+    'NumPy': { slug: 'numpy', color: '013243' },
+    'PostgreSQL': { slug: 'postgresql', color: '4169E1' },
+    'MongoDB': { slug: 'mongodb', color: '47A248' },
+    'MySQL': { slug: 'mysql', color: '4479A1' },
+    'SQL Server': { slug: 'microsoftsqlserver', color: 'CC2927' },
+    'Neo4j': { slug: 'neo4j', color: '008CC1' },
+    'Docker': { slug: 'docker', color: '2496ED' },
+    'Docker Compose': { slug: 'docker', color: '2496ED' },
+    'Git': { slug: 'git', color: 'F05032' },
+    'Linux': { slug: 'linux', color: 'FCC624' },
+    'Kafka': { slug: 'apachekafka', color: '231F20' },
+    'Keycloak': { slug: 'keycloak', color: '4D4D4D' },
+    'OAuth2': { slug: 'oauth', color: '3C873A' },
+    'JWT': { slug: 'jsonwebtokens', color: '000000' },
+    'Chart.js': { slug: 'chartdotjs', color: 'FF6384' },
+    'Vite.js': { slug: 'vite', color: '646CFF' },
+  };
+
+  const icon = iconMap[tech];
+  if (!icon) return null;
+  
+  return `https://cdn.simpleicons.org/${icon.slug}/${icon.color}`;
+};
+
+// Company logos - Local files
+const COMPANY_LOGOS: Record<string, string> = {
+  'BMCE Capital': '/logos/companies/bmce-capital.jpg',
+  'Royal Air Maroc': '/logos/companies/royal-air-maroc.jpeg',
+  'Multicérame': '/logos/companies/multicerame.jpeg',
+};
+
 export default function Home() {
   const [darkMode, setDarkMode] = useState(true);
+  const [activeSection, setActiveSection] = useState('hero');
   const { scrollY } = useScroll();
   const heroOpacity = useTransform(scrollY, [0, 300], [1, 0]);
 
@@ -44,18 +98,41 @@ export default function Home() {
     }
   }, [darkMode]);
 
+  // Active section detection
+  useEffect(() => {
+    const handleScroll = () => {
+      const sections = ['hero', 'projects', 'experience', 'skills', 'contact'];
+      const scrollPosition = window.scrollY + 100;
+
+      for (const section of sections) {
+        const element = document.getElementById(section);
+        if (element) {
+          const { offsetTop, offsetHeight } = element;
+          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
+            setActiveSection(section);
+            break;
+          }
+        }
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   const experiences = [
     {
-      title: 'Full Stack Intern (PFA)',
+      title: 'Full Stack Intern',
       company: 'BMCE Capital',
       period: 'July – August 2026',
       location: 'Casablanca',
+      logo: COMPANY_LOGOS['BMCE Capital'],
       highlights: [
-        'Designed and delivered end to end a financial decision-support platform (MASI and MASI 20): MySQL database and Spring Boot REST API exposing market data, predictions and buy / sell / neutral signals',
-        'Built the React, Vite.js and Chart.js interface: interactive charts to follow the indices and their predictions',
-        'Secured access with Keycloak (OAuth2 + PKCE): centralized authentication and 2 roles (admin, analyst) with distinct rights',
-        'Integrated a teammate\'s XGBoost model through a Python API: 3-day direction prediction converted into a signal using a confidence threshold',
-        'Added a Gemini chatbot and a market news feed to give context to the signals',
+        'Built a financial decision platform around MASI indices: MySQL database, Spring Boot REST API serving market data, predictions, and trading signals',
+        'Created the React dashboard with Chart.js for interactive visualizations',
+        'Secured the platform with Keycloak using OAuth2 + PKCE flow, implementing role-based access for admins and analysts',
+        'Integrated my teammate\'s XGBoost model via Python API to generate 3-day forecasts and confidence-scored signals',
+        'Added a Gemini chatbot and market news feed to provide context',
       ],
     },
     {
@@ -63,10 +140,11 @@ export default function Home() {
       company: 'Royal Air Maroc',
       period: 'July 2025',
       location: 'Nouaceur, Morocco',
+      logo: COMPANY_LOGOS['Royal Air Maroc'],
       highlights: [
-        'Contributed to a web platform (Django, MongoDB) managing flights, tickets, aircraft, bookings and airport staff',
-        'Integrated a chatbot that explains the booking procedure to customers and shows available tickets',
-        'Spent one month in the engineering department following computerized operations and data management',
+        'Worked on a Django/MongoDB platform managing flights, tickets, aircraft, bookings, and staff',
+        'Built a chatbot to guide customers through the booking process and show available tickets',
+        'Spent a month in engineering observing computerized operations and data workflows',
       ],
     },
     {
@@ -74,8 +152,9 @@ export default function Home() {
       company: 'Multicérame',
       period: 'July 2023',
       location: 'Berrechid, Morocco',
+      logo: COMPANY_LOGOS['Multicérame'],
       highlights: [
-        'Discovered manufacturing processes and the SAGE ERP',
+        'Learned manufacturing processes and explored the SAGE ERP system',
       ],
     },
   ];
@@ -90,10 +169,30 @@ export default function Home() {
   };
 
   const certifications = [
-    { title: 'Become a Java SE 17 Developer', issuer: 'Oracle', year: '2026' },
-    { title: 'IBM Professional Back-End Certification', issuer: 'IBM', year: '2026' },
-    { title: 'React Native Mobile', issuer: 'Meta', year: '2025' },
-    { title: 'Programming with Python', issuer: 'University of Michigan', year: '2024' },
+    { 
+      title: 'Become a Java SE 17 Developer', 
+      issuer: 'Oracle', 
+      year: '2026',
+      logo: '/logos/tech/oracle.png'
+    },
+    { 
+      title: 'IBM Professional Back-End Certification', 
+      issuer: 'IBM', 
+      year: '2026',
+      logo: '/logos/tech/ibm.png'
+    },
+    { 
+      title: 'React Native Mobile', 
+      issuer: 'Meta', 
+      year: '2025',
+      logo: '/logos/tech/meta.jpg.avif'
+    },
+    { 
+      title: 'Programming with Python', 
+      issuer: 'University of Michigan', 
+      year: '2024',
+      logo: '/logos/tech/unversity.jpeg'
+    },
   ];
 
   const education = [
@@ -159,7 +258,7 @@ export default function Home() {
             href="#hero"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="text-midnight dark:text-white font-bold text-xl tracking-tight"
+            className="text-midnight dark:text-white font-bold text-xl tracking-tight hover:text-violet-700 dark:hover:text-violet-400 transition-colors"
           >
             Abdessamad ELKHAL
           </motion.a>
@@ -176,10 +275,29 @@ export default function Home() {
               )}
             </button>
             <div className="hidden md:flex gap-6">
-              <a href="#projects" className="text-slate-700 dark:text-slate-400 hover:text-violet-700 dark:hover:text-violet-400 transition-colors font-medium focus:outline-none focus:text-violet-700 dark:focus:text-violet-400">Projects</a>
-              <a href="#experience" className="text-slate-700 dark:text-slate-400 hover:text-violet-700 dark:hover:text-violet-400 transition-colors font-medium focus:outline-none focus:text-violet-700 dark:focus:text-violet-400">Experience</a>
-              <a href="#skills" className="text-slate-700 dark:text-slate-400 hover:text-violet-700 dark:hover:text-violet-400 transition-colors font-medium focus:outline-none focus:text-violet-700 dark:focus:text-violet-400">Skills</a>
-              <a href="#contact" className="text-slate-700 dark:text-slate-400 hover:text-violet-700 dark:hover:text-violet-400 transition-colors font-medium focus:outline-none focus:text-violet-700 dark:focus:text-violet-400">Contact</a>
+              {[
+                { id: 'projects', label: 'Projects' },
+                { id: 'experience', label: 'Experience' },
+                { id: 'skills', label: 'Skills' },
+                { id: 'contact', label: 'Contact' },
+              ].map((item) => (
+                <a 
+                  key={item.id}
+                  href={`#${item.id}`} 
+                  className={`relative text-slate-700 dark:text-slate-400 hover:text-violet-700 dark:hover:text-violet-400 transition-colors font-medium focus:outline-none focus:text-violet-700 dark:focus:text-violet-400 ${
+                    activeSection === item.id ? 'text-violet-700 dark:text-violet-400' : ''
+                  }`}
+                >
+                  {item.label}
+                  {activeSection === item.id && (
+                    <motion.div
+                      layoutId="activeSection"
+                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-violet-600 dark:bg-violet-400"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                </a>
+              ))}
             </div>
           </div>
         </div>
@@ -217,7 +335,7 @@ export default function Home() {
                 transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
                 className="text-lg md:text-xl text-slate-700 dark:text-slate-300 leading-relaxed max-w-2xl"
               >
-                I build full-stack and microservices applications with Spring Boot, React and Angular, secured with Keycloak, and I train machine-learning models when a project needs them.
+                I build full-stack systems and microservices with Spring Boot, React, and Angular. I secure them with Keycloak, and when a project needs it, I train machine learning models.
               </motion.p>
 
               <motion.div
@@ -225,7 +343,8 @@ export default function Home() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
               >
-                <span className="inline-flex items-center px-6 py-3 bg-teal-500 dark:bg-teal-600 text-midnight dark:text-white rounded-full text-sm font-semibold shadow-lg shadow-teal-500/25">
+                <span className="inline-flex items-center gap-2 px-6 py-3 bg-teal-500 dark:bg-teal-600 text-midnight dark:text-white rounded-full text-sm font-semibold shadow-lg shadow-teal-500/25">
+                  <span className="w-2 h-2 bg-white rounded-full animate-pulse" />
                   Open to 6-month PFE internship · February 2027
                 </span>
               </motion.div>
@@ -317,6 +436,7 @@ export default function Home() {
                       alt="MASI Forecast platform screenshot"
                       fill
                       className="object-cover"
+                      sizes="(max-width: 768px) 100vw, 60vw"
                     />
                   </div>
                 </div>
@@ -327,14 +447,26 @@ export default function Home() {
                     </h3>
                   </div>
                   <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-lg">
-                    Full-stack platform around an XGBoost model that predicts the 3-day direction (up / down) of MASI and MASI 20 and turns it into a buy / sell / neutral signal using a confidence threshold. My part: system design, Spring Boot API, React dashboard, Keycloak authentication (OAuth2 + PKCE, roles), integration of the Python prediction API, Gemini chatbot and market news feed. Model and data pipeline: built by my teammate Hassen. Educational project, not financial advice.
+                    Full-stack platform around an XGBoost model that predicts the 3-day direction of MASI indices and turns it into trading signals. I designed the system, built the Spring Boot API, created the React dashboard, secured it with Keycloak (OAuth2 + PKCE, role-based access), and integrated the Python prediction API. I also added a Gemini chatbot and market news feed. The model and data pipeline were built by my teammate Hassen. Educational project, not financial advice.
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {['Spring Boot', 'React', 'Chart.js', 'MySQL', 'Keycloak', 'Python', 'XGBoost'].map((tech) => (
-                      <span key={tech} className="px-3 py-1.5 text-sm font-mono bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300 rounded-lg border border-violet-200 dark:border-violet-800">
-                        {tech}
-                      </span>
-                    ))}
+                    {['Spring Boot', 'React', 'Chart.js', 'MySQL', 'Keycloak', 'Python', 'XGBoost'].map((tech) => {
+                      const icon = getTechIcon(tech);
+                      return (
+                        <span key={tech} className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-mono bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300 rounded-lg border border-violet-200 dark:border-violet-800">
+                          {icon && (
+                            <Image 
+                              src={icon} 
+                              alt={tech} 
+                              width={16} 
+                              height={16} 
+                              className="opacity-80"
+                            />
+                          )}
+                          {tech}
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
               </motion.article>
@@ -357,14 +489,26 @@ export default function Home() {
                     </span>
                   </div>
                   <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-lg">
-                    Ticketing and event management platform. Spring Boot / Spring Cloud microservices (API Gateway, Eureka, Config Server, OpenFeign) covering event catalog, booking with atomic capacity handling to avoid overselling, simulated payment and unique ticket issuing. Asynchronous messaging with Apache Kafka, security with Keycloak (OIDC/JWT, roles), Angular web app, and a Telegram assistant connected to the business services through an MCP tool server and a cloud LLM. Containerized with Docker Compose.
+                    Ticketing platform with Spring Boot/Spring Cloud microservices (Gateway, Eureka, Config Server, OpenFeign) handling event catalog, booking with atomic capacity checks to prevent overselling, simulated payments, and unique ticket generation. Uses Kafka for async messaging, Keycloak for security (OIDC/JWT, roles), Angular for the web app, and a Telegram assistant connected via MCP and cloud LLM. All containerized with Docker Compose.
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {['Spring Boot', 'Spring Cloud', 'Kafka', 'Angular', 'Keycloak', 'PostgreSQL', 'Docker'].map((tech) => (
-                      <span key={tech} className="px-3 py-1.5 text-sm font-mono bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 rounded-lg border border-teal-200 dark:border-teal-800">
-                        {tech}
-                      </span>
-                    ))}
+                    {['Spring Boot', 'Spring Cloud', 'Kafka', 'Angular', 'Keycloak', 'PostgreSQL', 'Docker'].map((tech) => {
+                      const icon = getTechIcon(tech);
+                      return (
+                        <span key={tech} className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-mono bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 rounded-lg border border-teal-200 dark:border-teal-800">
+                          {icon && (
+                            <Image 
+                              src={icon} 
+                              alt={tech} 
+                              width={16} 
+                              height={16} 
+                              className="opacity-80"
+                            />
+                          )}
+                          {tech}
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
                 <div className="relative aspect-video bg-slate-200 dark:bg-slate-light rounded-xl overflow-hidden border border-slate-900/10 dark:border-white/10">
@@ -373,6 +517,7 @@ export default function Home() {
                     alt="TicketFlow platform screenshot"
                     fill
                     className="object-cover"
+                    sizes="(max-width: 768px) 100vw, 50vw"
                   />
                 </div>
               </motion.article>
@@ -391,6 +536,7 @@ export default function Home() {
                     alt="ARD AL KHAIR smart agriculture platform screenshot"
                     fill
                     className="object-cover"
+                    sizes="100vw"
                   />
                 </div>
                 <div className="max-w-3xl space-y-6">
@@ -398,14 +544,26 @@ export default function Home() {
                     ARD AL KHAIR
                   </h3>
                   <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-lg">
-                    Smart irrigation and plant disease classification system. Microservices architecture (users, disease detection, soil moisture tracking, irrigation prediction, weather data, notifications) behind an API Gateway, containerized with Docker. Plant disease detection model built from real images (CNN, EfficientNetB0) and soil moisture analysis from NASA SMAP satellite data.
+                    Smart irrigation and plant disease detection system. Microservices architecture (users, disease detection, soil monitoring, irrigation prediction, weather data, notifications) behind an API Gateway, all containerized with Docker. The disease detection model uses CNN and EfficientNetB0 trained on real plant images, and soil moisture analysis pulls from NASA SMAP satellite data.
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {['Python', 'CNN', 'EfficientNet', 'Random Forest', 'XGBoost', 'Kafka', 'Docker', 'Angular'].map((tech) => (
-                      <span key={tech} className="px-3 py-1.5 text-sm font-mono bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300 rounded-lg border border-violet-200 dark:border-violet-800">
-                        {tech}
-                      </span>
-                    ))}
+                    {['Python', 'CNN', 'EfficientNet', 'Random Forest', 'XGBoost', 'Kafka', 'Docker', 'Angular'].map((tech) => {
+                      const icon = getTechIcon(tech);
+                      return (
+                        <span key={tech} className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-mono bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300 rounded-lg border border-violet-200 dark:border-violet-800">
+                          {icon && (
+                            <Image 
+                              src={icon} 
+                              alt={tech} 
+                              width={16} 
+                              height={16} 
+                              className="opacity-80"
+                            />
+                          )}
+                          {tech}
+                        </span>
+                      );
+                    })}
                   </div>
                   <div className="flex gap-3 pt-2">
                     {renderProjectButtons(featuredProjects[2])}
@@ -493,10 +651,25 @@ export default function Home() {
                   className="relative pl-10 border-l-2 border-teal-500/30 dark:border-teal-400/20"
                 >
                   <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-teal-500 dark:bg-teal-400 border-4 border-white dark:border-slate"></div>
-                  <div className="space-y-3">
-                    <h3 className="text-2xl font-bold text-midnight dark:text-white">{exp.title}</h3>
-                    <p className="text-xl text-violet-700 dark:text-violet-400 font-bold">{exp.company}</p>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">{exp.period} • {exp.location}</p>
+                  <div className="flex items-start gap-4 mb-6">
+                    <div className="flex-1 space-y-3">
+                      <h3 className="text-2xl font-bold text-midnight dark:text-white">{exp.title}</h3>
+                      <div className="flex items-center gap-3">
+                        {exp.logo && (
+                          <div className="w-10 h-10 relative rounded bg-white dark:bg-slate-light border border-slate-200 dark:border-slate p-1.5 flex items-center justify-center">
+                            <Image
+                              src={exp.logo}
+                              alt={`${exp.company} logo`}
+                              width={32}
+                              height={32}
+                              className="object-contain"
+                            />
+                          </div>
+                        )}
+                        <p className="text-xl text-violet-700 dark:text-violet-400 font-bold">{exp.company}</p>
+                      </div>
+                      <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">{exp.period} • {exp.location}</p>
+                    </div>
                   </div>
                   <ul className="mt-6 space-y-3">
                     {exp.highlights.map((highlight, idx) => (
@@ -534,15 +707,31 @@ export default function Home() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                  className="p-6 bg-white dark:bg-slate-light border border-slate-200 dark:border-slate rounded-xl"
+                  className="p-6 bg-white dark:bg-slate-light border border-slate-200 dark:border-slate rounded-xl hover:border-violet-300 dark:hover:border-violet-700 transition-colors duration-300"
                 >
                   <h3 className="text-lg font-black text-violet-700 dark:text-violet-400 mb-4">{category}</h3>
                   <div className="flex flex-wrap gap-2">
-                    {items.map((skill) => (
-                      <span key={skill} className="px-3 py-1.5 text-sm font-mono bg-slate-100 dark:bg-midnight text-slate-700 dark:text-slate-300 rounded">
-                        {skill}
-                      </span>
-                    ))}
+                    {items.map((skill) => {
+                      const icon = getTechIcon(skill);
+                      return (
+                        <span 
+                          key={skill} 
+                          className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-mono bg-slate-100 dark:bg-midnight text-slate-700 dark:text-slate-300 rounded hover:bg-slate-200 dark:hover:bg-slate transition-colors"
+                        >
+                          {icon && (
+                            <Image 
+                              src={icon} 
+                              alt={skill} 
+                              width={16} 
+                              height={16} 
+                              className="opacity-70"
+                              unoptimized
+                            />
+                          )}
+                          {skill}
+                        </span>
+                      );
+                    })}
                   </div>
                 </motion.div>
               ))}
@@ -572,11 +761,26 @@ export default function Home() {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.5, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                    className="p-6 bg-ivory dark:bg-slate-light border border-slate-200 dark:border-slate rounded-xl"
+                    className="p-6 bg-ivory dark:bg-slate-light border border-slate-200 dark:border-slate rounded-xl hover:border-violet-300 dark:hover:border-violet-700 transition-all duration-300 hover:-translate-y-1 group"
                   >
-                    <h3 className="text-lg font-bold text-midnight dark:text-white mb-2">{cert.title}</h3>
-                    <p className="text-sm text-violet-700 dark:text-violet-400 font-semibold">{cert.issuer}</p>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">{cert.year}</p>
+                    <div className="flex items-start gap-4">
+                      {cert.logo && (
+                        <div className="w-12 h-12 flex items-center justify-center bg-white dark:bg-midnight rounded-lg border border-slate-200 dark:border-slate p-2 flex-shrink-0">
+                          <Image 
+                            src={cert.logo} 
+                            alt={cert.issuer} 
+                            width={32} 
+                            height={32} 
+                            className="object-contain"
+                          />
+                        </div>
+                      )}
+                      <div className="flex-1">
+                        <h3 className="text-lg font-bold text-midnight dark:text-white mb-2 group-hover:text-violet-700 dark:group-hover:text-violet-400 transition-colors">{cert.title}</h3>
+                        <p className="text-sm text-violet-700 dark:text-violet-400 font-semibold">{cert.issuer}</p>
+                        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">{cert.year}</p>
+                      </div>
+                    </div>
                   </motion.div>
                 ))}
               </div>
@@ -599,7 +803,7 @@ export default function Home() {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.5, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                    className="p-6 bg-ivory dark:bg-slate-light border border-slate-200 dark:border-slate rounded-xl"
+                    className="p-6 bg-ivory dark:bg-slate-light border border-slate-200 dark:border-slate rounded-xl hover:border-teal-300 dark:hover:border-teal-700 transition-all duration-300 hover:-translate-y-1"
                   >
                     <h3 className="text-lg font-bold text-midnight dark:text-white mb-2">{edu.degree}</h3>
                     <p className="text-sm text-violet-700 dark:text-violet-400 font-semibold">{edu.school}</p>
@@ -624,11 +828,11 @@ export default function Home() {
           >
             <h2 className="text-3xl md:text-5xl font-black tracking-tight">Get In Touch</h2>
             <div className="flex flex-wrap justify-center gap-6 text-slate-300">
-              <a href={`mailto:${CONTACT.email}`} className="inline-flex items-center gap-2 hover:text-teal-400 transition-colors">
+              <a href={`mailto:${CONTACT.email}`} className="inline-flex items-center gap-2 hover:text-teal-400 transition-colors focus:outline-none focus:text-teal-400">
                 <Mail size={20} />
                 {CONTACT.email}
               </a>
-              <a href={`tel:${CONTACT.phone}`} className="inline-flex items-center gap-2 hover:text-teal-400 transition-colors">
+              <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-2 hover:text-teal-400 transition-colors focus:outline-none focus:text-teal-400">
                 <Phone size={20} />
                 {CONTACT.phone}
               </a>
@@ -658,7 +862,7 @@ export default function Home() {
               </a>
             </div>
             <p className="text-sm text-slate-400 pt-8">
-              © 2024 Abdessamad ELKHAL. Built with Next.js, React, and Tailwind CSS.
+              © 2025 Abdessamad ELKHAL
             </p>
           </motion.div>
         </div>
